@@ -250,6 +250,7 @@ def crawl(start: str, fetch: Fetch, max_pages: int = 50, allowed: Callable[[str]
     report = Report(start=start)
     queue: deque[tuple[str, str]] = deque([(start, "")])
     seen = {start}
+    visited: set[str] = set()
 
     while queue and len(report.pages) < max_pages:
         url, referrer = queue.popleft()
@@ -265,8 +266,13 @@ def crawl(start: str, fetch: Fetch, max_pages: int = 50, allowed: Callable[[str]
             report.issues.append(Issue("error", "broken-link", url, f"HTTP {response.status}{where}."))
             continue
         final = normalize(response.url)
+        if final != url:
+            report.issues.append(Issue("notice", "redirect", url, f"Redirects to {final}{where}."))
         if urlsplit(final).netloc != origin:
             continue  # redirected off the site
+        if final in visited:
+            continue  # the redirect landed on a page already audited
+        visited.add(final)
         if "html" not in response.content_type:
             continue
         page = parse_page(final, response.body)
