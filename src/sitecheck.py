@@ -358,6 +358,7 @@ def to_json(report: Report) -> str:
             "pages": len(report.pages),
             "score": report.score,
             "counts": {s: report.count(s) for s in SEVERITIES},
+            "rules": dict(sorted(Counter(i.rule for i in report.issues).items())),
             "issues": [asdict(i) for i in report.issues],
         },
         indent=2,

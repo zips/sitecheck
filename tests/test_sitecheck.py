@@ -139,6 +139,7 @@ def test_output_formats():
     data = json.loads(sitecheck.to_json(report))
     assert data["pages"] == 2 and data["counts"]["error"] == report.count("error")
     assert len(data["issues"]) == len(report.issues)
+    assert data["rules"]["title-missing"] == 1 and sum(data["rules"].values()) == len(report.issues)
     assert sitecheck.to_markdown(report).count("\n| ") == len(report.issues) + 2  # header and divider rows
     assert "ERROR (" in sitecheck.to_text(report)
 
