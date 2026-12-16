@@ -243,7 +243,7 @@ class Report:
         return max(0, round(100 - cost / len(self.pages)))
 
 
-def crawl(start: str, fetch: Fetch, max_pages: int = 50, allowed: Callable[[str], bool] | None = None) -> Report:
+def crawl(start: str, fetch: Fetch, max_pages: int = 50, allowed: Callable[[str], bool] | None = None, exclude: Iterable[str] = ()) -> Report:
     """Breadth-first crawl of one origin, running every rule along the way."""
     start = normalize(start)
     origin = urlsplit(start).netloc
@@ -251,6 +251,7 @@ def crawl(start: str, fetch: Fetch, max_pages: int = 50, allowed: Callable[[str]
     queue: deque[tuple[str, str]] = deque([(start, "")])
     seen = {start}
     visited: set[str] = set()
+    excluded = tuple(exclude)
 
     while queue and len(report.pages) < max_pages:
         url, referrer = queue.popleft()
@@ -279,7 +280,7 @@ def crawl(start: str, fetch: Fetch, max_pages: int = 50, allowed: Callable[[str]
         report.pages.append(page)
         report.issues.extend(check_page(page, response))
         for link in internal_links(page, origin):
-            if link not in seen:
+            if link not in seen and not urlsplit(link).path.startswith(excluded):
                 seen.add(link)
                 queue.append((link, final))
 
@@ -370,12 +371,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--format", choices=FORMATS, default="text")
     parser.add_argument("--fail-on", choices=SEVERITIES, default="error", help="exit 1 if anything this severe or worse is found (default error)")
     parser.add_argument("--ignore-robots", action="store_true", help="crawl URLs that robots.txt disallows")
+    parser.add_argument("--exclude", action="append", default=[], metavar="PATH", help="skip URLs whose path starts with PATH (repeatable)")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
 
     url = args.url if "://" in args.url else f"https://{args.url}"
     allowed = None if args.ignore_robots else robots_rule(url)
-    report = crawl(url, http_fetch, args.max_pages, allowed)
+    report = crawl(url, http_fetch, args.max_pages, allowed, args.exclude)
     sys.stdout.write(FORMATS[args.format](report))
 
     failing = SEVERITIES[: SEVERITIES.index(args.fail_on) + 1]
