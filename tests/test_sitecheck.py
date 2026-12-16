@@ -98,6 +98,12 @@ def test_redirects_are_reported_and_the_target_is_audited_once():
     assert [p.url for p in report.pages] == ["https://shop.test/", "https://shop.test/about"]
 
 
+def test_excluded_paths_are_never_fetched():
+    fetch = site({"https://shop.test/": GOOD, "https://shop.test/about": GOOD})
+    report = crawl("https://shop.test/", fetch, exclude=["/miss", "/abo"])
+    assert fetch.calls == ["https://shop.test/"] and len(report.pages) == 1
+
+
 def test_crawl_stops_at_max_pages():
     pages = {f"https://shop.test/{n}": f'<a href="/{n + 1}">next</a>' for n in range(20)}
     pages["https://shop.test/"] = '<a href="/0">start</a>'
