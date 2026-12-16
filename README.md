@@ -46,6 +46,7 @@ sitecheck example.com --fail-on warning       # stricter gate for CI
 | `--format` | `text` | `text`, `markdown` or `json` |
 | `--fail-on` | `error` | Exit 1 if anything this severe or worse is found |
 | `--ignore-robots` | off | Crawl URLs that `robots.txt` disallows |
+| `--exclude PATH` | none | Skip URLs whose path starts with PATH; repeatable |
 
 The crawl stays on the starting host, follows links breadth-first, and obeys `robots.txt` unless told otherwise.
 
