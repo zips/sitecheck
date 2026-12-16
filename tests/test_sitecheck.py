@@ -85,6 +85,19 @@ def test_crawl_flags_duplicate_titles_and_canonical_elsewhere():
     assert [i.url for i in report.issues if i.rule == "canonical-elsewhere"] == ["https://shop.test/about"]
 
 
+def test_redirects_are_reported_and_the_target_is_audited_once():
+    def fetch(url):
+        if url.endswith("/old"):
+            return Response("https://shop.test/about", 200, body=GOOD)
+        return site({"https://shop.test/": GOOD.replace("/missing", "/old"), "https://shop.test/about": GOOD.replace("/missing", "/old")})(url)
+
+    report = crawl("https://shop.test/", fetch)
+    redirects = [i for i in report.issues if i.rule == "redirect"]
+    assert [i.url for i in redirects] == ["https://shop.test/old"]
+    assert "Redirects to https://shop.test/about" in redirects[0].detail
+    assert [p.url for p in report.pages] == ["https://shop.test/", "https://shop.test/about"]
+
+
 def test_crawl_stops_at_max_pages():
     pages = {f"https://shop.test/{n}": f'<a href="/{n + 1}">next</a>' for n in range(20)}
     pages["https://shop.test/"] = '<a href="/0">start</a>'
