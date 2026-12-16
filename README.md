@@ -51,6 +51,14 @@ sitecheck example.com --fail-on warning       # stricter gate for CI
 
 The crawl stays on the starting host, follows links breadth-first, and obeys `robots.txt` unless told otherwise.
 
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Nothing at or above the `--fail-on` severity was found |
+| 1 | At least one issue at or above the `--fail-on` severity |
+| 2 | The arguments were wrong |
+
 ## What it checks
 
 | Severity | Rules |
