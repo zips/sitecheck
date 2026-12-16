@@ -55,7 +55,7 @@ The crawl stays on the starting host, follows links breadth-first, and obeys `ro
 | Severity | Rules |
 | --- | --- |
 | error | `broken-link`, `unreachable`, `title-missing` |
-| warning | `title-too-long`, `title-duplicate`, `description-missing`, `description-duplicate`, `h1-missing`, `noindex`, `viewport-missing`, `image-alt-missing`, `slow-response`, `not-https` |
+| warning | `title-too-long`, `title-duplicate`, `description-missing`, `description-duplicate`, `h1-missing`, `noindex`, `viewport-missing`, `image-alt-missing`, `slow-response`, `page-too-large`, `not-https` |
 | notice | `description-too-short`, `description-too-long`, `h1-multiple`, `canonical-missing`, `canonical-elsewhere`, `lang-missing`, `open-graph-incomplete`, `thin-content`, `redirect`, `blocked-by-robots` |
 
 The score starts at 100 and loses 10 points per error, 3 per warning and 1 per notice, averaged over the pages crawled.
