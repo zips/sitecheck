@@ -27,6 +27,7 @@ DESCRIPTION_MIN = 50
 DESCRIPTION_MAX = 160
 SLOW_SECONDS = 2.0
 THIN_WORDS = 150
+PAGE_MAX_CHARS = 500_000
 
 SEVERITIES = ("error", "warning", "notice")
 
@@ -205,6 +206,8 @@ def check_page(page: Page, response: Response) -> list[Issue]:
         add("notice", "open-graph-incomplete", "Missing og:title or og:image; shared links will look bare.")
     if page.words < THIN_WORDS:
         add("notice", "thin-content", f"Only {page.words} words of text.")
+    if len(response.body) > PAGE_MAX_CHARS:
+        add("warning", "page-too-large", f"HTML is {len(response.body) // 1000} KB; large pages load slowly on phones.")
     if response.seconds > SLOW_SECONDS:
         add("warning", "slow-response", f"Took {response.seconds:.1f}s to respond.")
     if page.url.startswith("http://"):
