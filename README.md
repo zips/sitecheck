@@ -37,6 +37,7 @@ Python 3.10 or newer.
 sitecheck example.com                         # text report, exit 1 on errors
 sitecheck example.com --format markdown > audit.md
 sitecheck example.com --format json | jq .score
+sitecheck example.com --format json | jq .rules   # how many times each rule fired
 sitecheck example.com --fail-on warning       # stricter gate for CI
 ```
 
