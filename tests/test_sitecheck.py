@@ -104,6 +104,12 @@ def test_excluded_paths_are_never_fetched():
     assert fetch.calls == ["https://shop.test/"] and len(report.pages) == 1
 
 
+def test_very_large_html_is_flagged():
+    html = GOOD.replace("</body>", "<!-- " + "x" * 600_000 + " --></body>")
+    found = rules(check_page(parse_page("https://shop.test/", html), Response("https://shop.test/", 200, body=html)))
+    assert found == {"page-too-large"}
+
+
 def test_crawl_stops_at_max_pages():
     pages = {f"https://shop.test/{n}": f'<a href="/{n + 1}">next</a>' for n in range(20)}
     pages["https://shop.test/"] = '<a href="/0">start</a>'
